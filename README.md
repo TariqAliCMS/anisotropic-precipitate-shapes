@@ -33,7 +33,7 @@ square with faces normal to x and y, −0.139 for a perfect 45° diamond.
 
 <p align="center"><img src="docs/figures/fig1_precipitate_shapes.png" width="100%"></p>
 
-The precipitate outline every 3000 steps, growing from a seed of radius 8 cells (colour = time). With elasticity, the shape is set
+The precipitate outline from the seed (dark) to the end of the run (yellow) for all five cases. With elasticity, the shape is set
 by the elastically soft directions of the crystal: ⟨10⟩ for A > 1, ⟨11⟩ for A < 1. Inverting
 the anisotropy rotates the shape by 45° with the same strength, which shows the effect is
 crystallographic and not an artefact of the square grid.
@@ -46,12 +46,6 @@ crystallographic and not an artefact of the square grid.
   elasticity-free one.
 
 ## Star-shaped growth at high supersaturation
-
-<p align="center">
-  <img src="docs/figures/star_growth.gif" width="80%"><br>
-  <em>Composition field at supersaturation c∞ = 45 %. Left: cubic anisotropy A = 4 grows a
-  four-armed star. Right: isotropic elasticity (A = 1) under the same conditions stays nearly round.</em>
-</p>
 
 With a small seed (radius 1 in a 204.8 × 204.8 box, grid 0.2), interface width 1.6,
 γ = 0.12, G = 550, ν = 0.3 and misfit ε* = 1 %, the precipitate first grows as a square and
@@ -117,7 +111,7 @@ Reproduce the figures after running all three examples:
 ```bash
 pip install -r requirements.txt
 python scripts/make_figures.py examples/square_A3.3 examples/diamond_A0.3 \
-       examples/no_elasticity 512 docs/figures
+       examples/no_elasticity 512 docs/figures examples/star_A4_c0.45 examples/star_A1_c0.45 1024
 python scripts/shape.py 512 examples/square_A3.3      # A4 and radius per snapshot
 ```
 

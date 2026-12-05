@@ -1,41 +1,46 @@
-"""Figures for the README from three runs (A = 3.3, A = 0.3, elasticity off).
-
-    python scripts/make_figures.py <run_A33> <run_A03> <run_off> <n> <out_dir>
-"""
 import glob, os, sys
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from PIL import Image
 from shape import read_conf, shape
 
 plt.rcParams.update({"font.size": 19, "axes.titlesize": 19, "legend.fontsize": 16,
                      "lines.linewidth": 3.2, "axes.linewidth": 1.5})
 runs_dir = sys.argv[1:4]; n = int(sys.argv[4]); out = sys.argv[5]
+star_dirs = sys.argv[6:8]; n_star = int(sys.argv[8]) if len(sys.argv) > 8 else 0
 labels = ["Zener A = 3.3", "Zener A = 0.3", "no elasticity"]
 colors = ["#c0392b", "#2471a3", "#5d6d7e"]
 os.makedirs(out, exist_ok=True)
 
-def snaps(d):
+def snaps(d, n=n):
     return [(int(f.split(".")[-1]), *read_conf(f, n)) for f in sorted(glob.glob(f"{d}/conf.*"))]
 
 data = [snaps(d) for d in runs_dir]
+star = [snaps(d, n_star) for d in star_dirs] if n_star else []
 
-fig, ax = plt.subplots(1, 3, figsize=(14, 5.3))
+panels = [(sn, lab, n, 110, "A4") for sn, lab in
+          zip(data, ["square, A = 3.3", "diamond, A = 0.3", "no elasticity"])]
+panels += [(sn, lab, n_star, 225, "arm") for sn, lab in zip(star, ["star, A = 4", "isotropic, A = 1"])]
+fig, ax = plt.subplots(1, len(panels), figsize=(4.7 * len(panels), 5.6))
 cmap = plt.get_cmap("viridis")
-for a, sn, lab in zip(ax, data, labels):
-    steps = [s for s, _, _ in sn]
-    for k, (s, c, p) in enumerate(sn[::2]):
-        a.contour(p.T, [0.5], colors=[cmap(k / max(1, len(sn[::2]) - 1))], linewidths=2.2)
-    m = n // 2; w = 110
+for a, (sn, lab, nn, w, kind) in zip(ax, panels):
+    sel = sn[::2] if sn[::2][-1] is sn[-1] else sn[::2] + [sn[-1]]
+    for k, (s, c, p) in enumerate(sel):
+        a.contour(p.T, [0.5], colors=[cmap(k / max(1, len(sel) - 1))], linewidths=2.2)
+    m = nn // 2
     a.set_xlim(m - w, m + w); a.set_ylim(m - w, m + w); a.set_aspect("equal")
     a.set_xticks([]); a.set_yticks([])
-    A4 = shape(sn[-1][2])[1]
-    a.set_title(f"{lab}\nA4 = {A4:+.3f}")
-sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, data[0][-1][0]))
-cb = fig.colorbar(sm, ax=ax, fraction=0.025, pad=0.02); cb.set_label("time step")
-fig.savefig(f"{out}/fig1_precipitate_shapes.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+    R0, A4, th, R, _ = shape(sn[-1][2])
+    if kind == "A4":
+        val = f"A4 = {A4:+.3f}"
+    else:
+        val = f"arm/face = {R[[45, 135, 225, 315]].mean() / R[[0, 90, 180, 270]].mean():.2f}"
+    a.set_title(f"{lab}\n{val}", fontsize=21)
+sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, 1))
+cb = fig.colorbar(sm, ax=ax, fraction=0.02, pad=0.015, ticks=[0, 1])
+cb.ax.set_yticklabels(["seed", "end"]); cb.set_label("time")
+fig.savefig(f"{out}/fig1_precipitate_shapes.png", dpi=170, bbox_inches="tight"); plt.close(fig)
 
 fig, ax = plt.subplots(1, 2, figsize=(12, 5.0))
 rows = []

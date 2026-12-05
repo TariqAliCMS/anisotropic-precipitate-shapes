@@ -59,27 +59,6 @@ def panel_figure(runs, data, labels, R_target, half, name, out):
     plt.close(fig)
 
 
-def movie(runs, data, labels, half, name, out, every=1):
-    steps = sorted(set.intersection(*[{s["step"] for s in data[r]} for r in runs]))[::every]
-    imgs = []
-    for st in steps:
-        fig, ax = plt.subplots(1, len(runs), figsize=(4.6 * len(runs), 5.3))
-        for a, r, lab in zip(np.atleast_1d(ax), runs, labels):
-            s = next(x for x in data[r] if x["step"] == st)
-            a.imshow(crop(s["c"], half), origin="lower", cmap=CMAP, vmin=0, vmax=1)
-            a.set_title(lab, fontsize=30, fontweight="bold")
-            a.set_xticks([]); a.set_yticks([])
-        fig.suptitle(f"time steps = {st:,}", fontsize=27, y=0.07)
-        fig.subplots_adjust(left=0.01, right=0.99, top=0.87, bottom=0.13, wspace=0.05)
-        fig.canvas.draw()
-        imgs.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy()))
-        plt.close(fig)
-    pal = imgs[-1].quantize(colors=128, method=Image.MEDIANCUT, dither=Image.NONE)
-    q = [im.quantize(palette=pal, dither=Image.NONE) for im in imgs]
-    q[0].save(os.path.join(out, name), save_all=True, append_images=q[1:] + [q[-1]] * 8,
-              duration=150, loop=0, optimize=False)
-
-
 def growth_figure(runs, data, labels, colors, name, out):
     fig, ax = plt.subplots(1, 2, figsize=(15, 6))
     for r, lab, col in zip(runs, labels, colors):
@@ -127,5 +106,3 @@ if __name__ == "__main__":
     panel_figure(sat, data, [lab_s[r] for r in sat], R_s, half, "fig4_star_vs_supersaturation.png", fig_out)
     cols = ["#b2182b", "#ef8a62", "#67a9cf", "#2166ac"]
     growth_figure(aniso, data, [lab_a[r] for r in aniso], cols, "fig5_star_growth.png", fig_out)
-    mv = [r for r in ["A4_c0.45", "A1_c0.45"] if r in data]
-    movie(mv, data, [lab_a[r] if r in lab_a else r for r in mv], half, "star_growth.gif", fig_out)
