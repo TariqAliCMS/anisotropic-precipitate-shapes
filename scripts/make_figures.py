@@ -62,7 +62,7 @@ with open(f"{out}/shape_vs_time.csv", "w") as f:
     f.writelines(",".join(map(str, r)) + "\n" for r in rows)
 
 # Animation: composition field, three cases side by side
-cm = plt.get_cmap("magma"); frames = []
+cm = plt.get_cmap("RdYlBu_r"); frames = []
 for k in range(len(data[0])):
     tiles = []
     for sn in data:
