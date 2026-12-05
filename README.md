@@ -16,6 +16,11 @@ cubic elastic anisotropy, all solved with FFTs on the GPU.
   Left: cubic anisotropy A = 3.3 gives a square. Middle: A = 0.3 gives the same square
   rotated by 45°. Right: no elasticity gives a circle.</em>
 </p>
+<p align="center">
+  <img src="docs/figures/star_growth_header.gif" width="66%"><br>
+  <em>At high supersaturation (c∞ = 45 %) the same model grows a four-armed star.
+  Left: anisotropy A = 4. Right: isotropic elasticity (A = 1) stays nearly round.</em>
+</p>
 
 ## Results at a glance
 
