@@ -44,6 +44,49 @@ crystallographic and not an artefact of the square grid.
 - **(b)** Misfit elasticity costs energy, so elastic precipitates grow more slowly than the
   elasticity-free one.
 
+## Star-shaped growth at high supersaturation
+
+<p align="center">
+  <img src="docs/figures/star_growth.gif" width="80%"><br>
+  <em>Composition field at supersaturation c∞ = 45 %. Left: cubic anisotropy A = 4 grows a
+  four-armed star. Right: isotropic elasticity (A = 1) under the same conditions stays nearly round.</em>
+</p>
+
+With a small seed (radius 1 in a 204.8 × 204.8 box, grid 0.2), interface width 1.6,
+γ = 0.12, G = 550, ν = 0.3 and misfit ε* = 1 %, the precipitate first grows as a square and
+then turns into a **four-armed star**: the faces become concave and the corners run ahead
+along the diagonals ⟨11⟩. The shape is measured by the ratio of the radius along the
+diagonals to the radius along x and y (arm/face): 1 for a circle, √2 for a square.
+
+<p align="center"><img src="docs/figures/fig3_star_vs_anisotropy.png" width="100%"></p>
+
+| c∞ = 45 %, same mean radius (142 cells) | A = 4 | A = 3 | A = 2 | A = 1 |
+|---|---|---|---|---|
+| arm/face | **2.30** | **2.28** | **2.08** | 0.86 |
+
+- **The star is caused by the elastic anisotropy.** Without it (A = 1) the same
+  supersaturation gives no arms. Stronger anisotropy gives sharper arms, saturating above A = 3.
+- The A = 1 particle shows four weak bumps along x and y, the opposite directions to the
+  star arms. This is the square grid, amplified by fast growth; it is far weaker than the
+  star and points the other way.
+
+<p align="center"><img src="docs/figures/fig4_star_vs_supersaturation.png" width="100%"></p>
+
+| A = 4, same mean radius (112 cells) | c∞ = 45 % | c∞ = 35 % | c∞ = 25 % |
+|---|---|---|---|
+| arm/face | **1.99** | **1.76** | **1.51** |
+
+- **Higher supersaturation makes a sharper star.** At 25 % the precipitate is still a
+  square with slightly concave faces; at 45 % it has long arms.
+
+<p align="center"><img src="docs/figures/fig5_star_growth.png" width="100%"></p>
+
+- **(a)** The stars grow about 10 % faster than the round A = 1 particle: their arms reach out
+  into matrix that is not yet depleted of solute.
+- **(b)** Above a mean radius of about 60 cells (12 length units) arm/face passes √2 (dotted
+  line): the faces turn concave and the square becomes a star. The arms keep lengthening as it
+  grows. Total solute is conserved to 10⁻¹⁵ in every run.
+
 ## Model
 
 - **Phase field and composition:** KKS model. φ = 0 is the matrix and φ = 1 the precipitate.
@@ -77,6 +120,14 @@ python scripts/make_figures.py examples/square_A3.3 examples/diamond_A0.3 \
 python scripts/shape.py 512 examples/square_A3.3      # A4 and radius per snapshot
 ```
 
+Star-growth runs (1024 × 1024, about 6 min each for 5000 steps on an RTX 3060):
+
+```bash
+for d in examples/star_*; do (cd $d && ../../bin/aps2d); done
+mkdir -p star_runs && for d in examples/star_*; do ln -s ../$d star_runs/${d#examples/star_}; done
+python scripts/star_figures.py star_runs 1024 docs/figures results
+```
+
 ## Files
 
 | File | Contents |
@@ -91,6 +142,8 @@ python scripts/shape.py 512 examples/square_A3.3      # A4 and radius per snapsh
 | `include/aps2d.h` | shared declarations |
 | `scripts/shape.py` | precipitate radius and 4-fold shape factor A4 |
 | `scripts/make_figures.py` | figures and animation |
+| `scripts/star_figures.py` | star-growth figures, animation and shape table |
+| `examples/star_*` | inputs for the six star-growth runs (A = 4, 3, 2, 1 at c∞ = 45 %; c∞ = 35 % and 25 % at A = 4) |
 
 ## Input file `input_params.txt`
 
@@ -128,6 +181,8 @@ Read in this fixed order; the first word on each line is only a label.
 
 [`results/shape_vs_time.csv`](results/shape_vs_time.csv): radius, A4 and mean composition at every
 snapshot of the three example runs.
+[`results/star_shapes.csv`](results/star_shapes.csv): radius, A4 and arm/face ratio at every
+snapshot of the six star-growth runs.
 
 ## Author
 

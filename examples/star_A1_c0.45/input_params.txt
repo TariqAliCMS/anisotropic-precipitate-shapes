@@ -1,0 +1,30 @@
+nx 1024
+ny 1024
+dx 0.2
+dy 0.2
+Ln 1.600e+00
+interface_energy 1.200000e-01
+diffusivity 1.000000e+00
+relax_coeff 1.615e+00
+dt 1.000e-01
+T  1.000e+03
+numsteps 5000
+f0A 1.2e+00 f0B 1.2e+00 Vm 1.0e+00 alpha 2.94 
+c_alpha_eq 0.000e+00 c_beta_eq 1.000e+00
+c0 0.45
+ppt_size 5.0 vf 0.08
+mu_m 5.500e+02 nu_m 3.000e-01 Az_m 1.0
+mu_p 5.500e+02 nu_p 3.000e-01 Az_p 1.0
+epszero 1.0e-02 misfit_aniso 1.0e+00
+applsigma 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00
+create_nuclei 0
+t_prof1 250
+t_prof2 5000
+numsteps_prof1 60000
+numsteps_prof2 20000 
+time_elast 0 
+elast_int 1
+interpolation 2
+initflag 1
+initcount 0
+SEED -983783677
