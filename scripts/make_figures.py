@@ -22,7 +22,6 @@ def snaps(d):
 
 data = [snaps(d) for d in runs_dir]
 
-# Figure 1: phi = 0.5 outlines over time
 fig, ax = plt.subplots(1, 3, figsize=(14, 5.3))
 cmap = plt.get_cmap("viridis")
 for a, sn, lab in zip(ax, data, labels):
@@ -38,7 +37,6 @@ sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, data[0][-1][0]))
 cb = fig.colorbar(sm, ax=ax, fraction=0.025, pad=0.02); cb.set_label("time step")
 fig.savefig(f"{out}/fig1_precipitate_shapes.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
-# Figure 2: A4 vs size, and growth
 fig, ax = plt.subplots(1, 2, figsize=(12, 5.0))
 rows = []
 for sn, lab, col in zip(data, labels, colors):
@@ -61,20 +59,4 @@ with open(f"{out}/shape_vs_time.csv", "w") as f:
     f.write("case,step,radius_cells,A4,mean_composition\n")
     f.writelines(",".join(map(str, r)) + "\n" for r in rows)
 
-# Animation: composition field, three cases side by side
-cm = plt.get_cmap("RdYlBu_r"); frames = []
-for k in range(len(data[0])):
-    tiles = []
-    for sn in data:
-        c = sn[k][1].T[::-1]
-        m = n // 2; w = 128
-        c = c[m - w:m + w, m - w:m + w]
-        tiles.append((cm(np.clip(c, 0, 1))[..., :3] * 255).astype(np.uint8))
-    gap = np.full((2 * w, 8, 3), 255, np.uint8)
-    img = np.concatenate([tiles[0], gap, tiles[1], gap, tiles[2]], axis=1)
-    frames.append(Image.fromarray(img).resize((img.shape[1] * 5 // 4, img.shape[0] * 5 // 4), Image.BILINEAR))
-pal = frames[-1].quantize(colors=255, method=Image.Quantize.MEDIANCUT)
-q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
-q[0].save(f"{out}/precipitate_growth.gif", save_all=True, append_images=q[1:],
-          duration=[250] * (len(q) - 1) + [1500], loop=0)
 print("figures written to", out)

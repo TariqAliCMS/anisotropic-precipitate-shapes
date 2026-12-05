@@ -98,28 +98,6 @@ def growth_figure(runs, data, labels, colors, name, out):
     plt.close(fig)
 
 
-def header_movie(runs, data, half, name, out, tile=320):
-    cm = plt.get_cmap(CMAP)
-    steps = sorted(set.intersection(*[{s["step"] for s in data[r]} for r in runs]))
-    frames = []
-    for st in steps:
-        tiles = []
-        for r in runs:
-            c = next(x for x in data[r] if x["step"] == st)["c"]
-            c = crop(c, half)[::-1]
-            rgb = (cm(np.clip(c, 0, 1))[..., :3] * 255).astype(np.uint8)
-            tiles.append(np.asarray(Image.fromarray(rgb).resize((tile, tile), Image.LANCZOS)))
-        gap = np.full((tile, 10, 3), 255, np.uint8)
-        row = [tiles[0]]
-        for t in tiles[1:]:
-            row += [gap, t]
-        frames.append(Image.fromarray(np.concatenate(row, axis=1)))
-    pal = frames[-1].quantize(colors=255, method=Image.Quantize.MEDIANCUT)
-    q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
-    q[0].save(os.path.join(out, name), save_all=True, append_images=q[1:],
-              duration=[200] * (len(q) - 1) + [1500], loop=0)
-
-
 if __name__ == "__main__":
     root, n, fig_out, res_out = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
     runs = sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d))
@@ -151,4 +129,3 @@ if __name__ == "__main__":
     growth_figure(aniso, data, [lab_a[r] for r in aniso], cols, "fig5_star_growth.png", fig_out)
     mv = [r for r in ["A4_c0.45", "A1_c0.45"] if r in data]
     movie(mv, data, [lab_a[r] if r in lab_a else r for r in mv], half, "star_growth.gif", fig_out)
-    header_movie(mv, data, half, "star_growth_header.gif", fig_out)

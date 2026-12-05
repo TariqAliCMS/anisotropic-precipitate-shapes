@@ -12,24 +12,20 @@ cubic elastic anisotropy, all solved with FFTs on the GPU.
 
 <p align="center">
   <img src="docs/figures/precipitate_growth.gif" width="100%"><br>
-  <em>Composition field of a growing precipitate with 1 % misfit.
-  Left: cubic anisotropy A = 3.3 gives a square. Middle: A = 0.3 gives the same square
-  rotated by 45°. Right: no elasticity gives a circle.</em>
-</p>
-<p align="center">
-  <img src="docs/figures/star_growth_header.gif" width="66%"><br>
-  <em>At high supersaturation (c∞ = 45 %) the same model grows a four-armed star.
-  Left: anisotropy A = 4. Right: isotropic elasticity (A = 1) stays nearly round.</em>
+  <em>Composition field of a precipitate with 1 % misfit, each grown from a small round seed.
+  From left: cubic anisotropy A = 3.3 gives a square; A = 0.3 the same square rotated by 45°;
+  no elasticity a circle; at high supersaturation (c∞ = 45 %) A = 4 grows a four-armed star,
+  while isotropic elasticity (A = 1) stays nearly round.</em>
 </p>
 
 ## Results at a glance
 
 | Test | Expected | Result |
 |---|---|---|
-| Elastic anisotropy A = 3.3 (soft ⟨10⟩) | square, faces normal to x and y | A4 = **+0.099** |
-| Elastic anisotropy A = 0.3 (soft ⟨11⟩) | same square rotated 45° | A4 = **−0.097** |
+| Elastic anisotropy A = 3.3 (soft ⟨10⟩) | square, faces normal to x and y | A4 = **+0.105** |
+| Elastic anisotropy A = 0.3 (soft ⟨11⟩) | same square rotated 45° | A4 = **−0.102** |
 | No elasticity | circle | A4 = +0.001 |
-| Grid artefact, (A4₃.₃ + A4₀.₃)/2 | 0 | **0.001** |
+| Grid artefact, (A4₃.₃ + A4₀.₃)/2 | 0 | **0.002** |
 | Total solute | conserved | identical to 8 digits at every step |
 
 A4 is the 4-fold shape factor of the interface R(θ): 0 for a circle, +0.139 for a perfect
@@ -37,7 +33,7 @@ square with faces normal to x and y, −0.139 for a perfect 45° diamond.
 
 <p align="center"><img src="docs/figures/fig1_precipitate_shapes.png" width="100%"></p>
 
-The precipitate outline every 2000 steps (colour = time). With elasticity, the shape is set
+The precipitate outline every 3000 steps, growing from a seed of radius 8 cells (colour = time). With elasticity, the shape is set
 by the elastically soft directions of the crystal: ⟨10⟩ for A > 1, ⟨11⟩ for A < 1. Inverting
 the anisotropy rotates the shape by 45° with the same strength, which shows the effect is
 crystallographic and not an artefact of the square grid.
@@ -110,7 +106,7 @@ diagonals to the radius along x and y (arm/face): 1 for a circle, √2 for a squ
 ```bash
 make                               # needs the CUDA toolkit (nvcc, cuFFT, cuBLAS); default -arch=sm_86
 cd examples/square_A3.3
-../../bin/aps2d                    # 512 x 512, 12 000 steps, ~3.5 min on an RTX 3060
+../../bin/aps2d                    # 512 x 512, 36 000 steps, ~10 min on an RTX 3060
 ```
 
 Use `make ARCH=-arch=sm_XX` for another GPU. The program reads `control.txt`, which names the
@@ -133,6 +129,15 @@ mkdir -p star_runs && for d in examples/star_*; do ln -s ../$d star_runs/${d#exa
 python scripts/star_figures.py star_runs 1024 docs/figures results
 ```
 
+The animation at the top combines the three examples with two star runs:
+
+```bash
+python scripts/header_movie.py examples/square_A3.3 512 128 "square, A = 3.3" \
+       examples/diamond_A0.3 512 128 "diamond, A = 0.3" examples/no_elasticity 512 128 "no elasticity" \
+       examples/star_A4_c0.45 1024 260 "star, A = 4" examples/star_A1_c0.45 1024 260 "isotropic, A = 1" \
+       docs/figures/precipitate_growth.gif
+```
+
 ## Files
 
 | File | Contents |
@@ -146,7 +151,8 @@ python scripts/star_figures.py star_runs 1024 docs/figures results
 | `src/write_output.cu` | snapshots |
 | `include/aps2d.h` | shared declarations |
 | `scripts/shape.py` | precipitate radius and 4-fold shape factor A4 |
-| `scripts/make_figures.py` | figures and animation |
+| `scripts/make_figures.py` | shape and growth figures |
+| `scripts/header_movie.py` | the five-panel animation at the top |
 | `scripts/star_figures.py` | star-growth figures, animation and shape table |
 | `examples/star_*` | inputs for the six star-growth runs (A = 4, 3, 2, 1 at c∞ = 45 %; c∞ = 35 % and 25 % at A = 4) |
 
