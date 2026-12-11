@@ -3,13 +3,14 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from shape import read_conf, shape
 
 plt.rcParams.update({"font.size": 22, "axes.titlesize": 24, "axes.linewidth": 1.5,
                      "lines.linewidth": 3.5, "legend.fontsize": 19})
-CMAP = "RdYlBu_r"
+CMAP = LinearSegmentedColormap.from_list("wr", [(0, "#ffffff"), (0.5, "#ffffff"), (1, "#b2001e")])
 
 
 def params(run):

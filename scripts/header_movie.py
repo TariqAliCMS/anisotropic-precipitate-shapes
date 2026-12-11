@@ -3,11 +3,12 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from shape import read_conf
 
-CMAP = plt.get_cmap("RdYlBu_r")
+CMAP = LinearSegmentedColormap.from_list("wr", [(0, "#ffffff"), (0.5, "#ffffff"), (1, "#b2001e")])
 
 
 def frames(run):
