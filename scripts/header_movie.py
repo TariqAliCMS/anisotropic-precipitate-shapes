@@ -16,13 +16,25 @@ def frames(run):
     return sorted(glob.glob(os.path.join(run, "conf.*")))
 
 
-def tile(path, n, half, size):
+def matrix_composition(run):
+    for line in open(os.path.join(run, "input_params.txt")):
+        w = line.split()
+        if w and w[0] == "c0":
+            return float(w[1])
+
+
+def centred(c, c0):
+    c = np.clip(c, 0, 1)
+    return np.where(c < c0, 0.5 * c / c0, 0.5 + 0.5 * (c - c0) / (1 - c0))
+
+
+def tile(path, n, half, size, c0):
     c, phi = read_conf(path, n)
     m = n // 2
     out = []
-    for f, cmap in ((phi, CMAP), (c, CMAP_C)):
+    for f, cmap in ((np.clip(phi, 0, 1), CMAP), (centred(c, c0), CMAP_C)):
         f = f[m - half:m + half, m - half:m + half].T[::-1]
-        rgb = (cmap(np.clip(f, 0, 1))[..., :3] * 255).astype(np.uint8)
+        rgb = (cmap(f)[..., :3] * 255).astype(np.uint8)
         out.append(Image.fromarray(rgb).resize((size, size), Image.LANCZOS))
     return out
 
@@ -36,7 +48,7 @@ def main(spec, out, nframes=30, size=260, gap=10, band=58, left=46):
         f = k / (nframes - 1)
         canvas = Image.new("RGB", (width, height), "white")
         for i, ((run, n, half, label), fl) in enumerate(zip(spec, files)):
-            top, bot = tile(fl[round(f * (len(fl) - 1))], n, half, size)
+            top, bot = tile(fl[round(f * (len(fl) - 1))], n, half, size, matrix_composition(run))
             x = left + i * (size + gap)
             canvas.paste(top, (x, band))
             ImageDraw.Draw(canvas).rectangle([x, band, x + size - 1, band + size - 1], outline=(170, 170, 170))
