@@ -9,7 +9,15 @@ sys.path.insert(0, os.path.dirname(__file__))
 from shape import read_conf
 
 CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
-CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#2166ac"), (1, "#a50026")])
+CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#f6b26b"), (1, "#a50026")])
+
+
+BLUE = np.array([0.13, 0.40, 0.67])
+
+
+def with_interface(rgb, phi):
+    w = np.clip(4 * phi * (1 - phi), 0, 1) ** 0.5
+    return rgb * (1 - w[..., None]) + BLUE * w[..., None]
 
 
 def frames(run):
@@ -32,9 +40,10 @@ def tile(path, n, half, size, c0):
     c, phi = read_conf(path, n)
     m = n // 2
     out = []
-    for f, cmap in ((np.clip(phi, 0, 1), CMAP), (centred(c, c0), CMAP_C)):
-        f = f[m - half:m + half, m - half:m + half].T[::-1]
-        rgb = (cmap(f)[..., :3] * 255).astype(np.uint8)
+    p = np.clip(phi, 0, 1)[m - half:m + half, m - half:m + half].T[::-1]
+    q = centred(c, c0)[m - half:m + half, m - half:m + half].T[::-1]
+    for rgb in (CMAP(p)[..., :3], with_interface(CMAP_C(q)[..., :3], p)):
+        rgb = (rgb * 255).astype(np.uint8)
         out.append(Image.fromarray(rgb).resize((size, size), Image.LANCZOS))
     return out
 

@@ -11,7 +11,15 @@ from shape import read_conf, shape
 plt.rcParams.update({"font.size": 22, "axes.titlesize": 24, "axes.linewidth": 1.5,
                      "lines.linewidth": 3.5, "legend.fontsize": 19})
 CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
-CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#2166ac"), (1, "#a50026")])
+CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#f6b26b"), (1, "#a50026")])
+
+
+BLUE = np.array([0.13, 0.40, 0.67])
+
+
+def with_interface(rgb, phi):
+    w = np.clip(4 * phi * (1 - phi), 0, 1) ** 0.5
+    return rgb * (1 - w[..., None]) + BLUE * w[..., None]
 
 
 def params(run):
@@ -53,7 +61,8 @@ def panel_figure(runs, data, labels, R_target, half, name, out):
     for k, (r, lab) in enumerate(zip(runs, labels)):
         s = closest(data[r], R_target)
         ax[0, k].imshow(crop(s["phi"], half), origin="lower", cmap=CMAP, vmin=0, vmax=1)
-        im = ax[1, k].imshow(crop(s["c"], half), origin="lower", cmap=CMAP_C, vmin=0, vmax=1)
+        p = np.clip(crop(s["phi"], half), 0, 1)
+        ax[1, k].imshow(with_interface(CMAP_C(np.clip(crop(s["c"], half), 0, 1))[..., :3], p), origin="lower")
         ax[0, k].set_title(lab, fontsize=27, fontweight="bold")
         ax[1, k].text(0.5, -0.07, f"arm/face = {s['arm']:.2f}", transform=ax[1, k].transAxes,
                       ha="center", va="top", fontsize=23)
@@ -63,8 +72,11 @@ def panel_figure(runs, data, labels, R_target, half, name, out):
     ax[1, 0].set_ylabel("composition c", fontsize=24)
     fig.subplots_adjust(left=0.05, right=0.9, top=0.93, bottom=0.07, wspace=0.06, hspace=0.06)
     cax = fig.add_axes([0.915, 0.09, 0.018, 0.38])
-    cb = fig.colorbar(im, cax=cax)
+    cb = fig.colorbar(plt.cm.ScalarMappable(cmap=CMAP_C, norm=plt.Normalize(0, 1)), cax=cax)
     cb.set_label("c", fontsize=22)
+    fig.patches.append(plt.Rectangle((0.915, 0.5), 0.018, 0.035, transform=fig.transFigure,
+                                     facecolor=BLUE, edgecolor="k", lw=0.8))
+    fig.text(0.915, 0.545, "interface", fontsize=18, ha="left", va="bottom")
     fig.savefig(os.path.join(out, name), dpi=150)
     plt.close(fig)
 
