@@ -11,9 +11,9 @@ the **Kim–Kim–Suzuki (KKS)** phase-field model with **misfit elasticity** in
 cubic elastic anisotropy, all solved with FFTs on the GPU.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/4becddcad58b1b65b9a0a9dc4526897e0e2e7326/docs/figures/precipitate_growth.gif" width="100%"><br>
+  <img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/5867874a2581dd015b34bccb715546c850227702/docs/figures/precipitate_growth.gif" width="100%"><br>
   <em>Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c, coloured relative to each run's initial matrix composition c∞
-  (pale yellow: c∞, white: solute-depleted matrix, blue: interface, red: precipitate).
+  (pale yellow: c∞, white: solute-depleted matrix, red: precipitate; blue band: diffuse interface, 0 < φ < 1).
   Precipitates with 1 % misfit, each grown from a small round seed.
   From left: cubic anisotropy A = 3.3 gives a square; A = 0.3 the same square rotated by 45°;
   no elasticity a circle; at high supersaturation (c∞ = 45 %) A = 4 grows a four-armed star,
@@ -55,7 +55,7 @@ then turns into a **four-armed star**: the faces become concave and the corners 
 along the diagonals ⟨11⟩. The shape is measured by the ratio of the radius along the
 diagonals to the radius along x and y (arm/face): 1 for a circle, √2 for a square.
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/4becddcad58b1b65b9a0a9dc4526897e0e2e7326/docs/figures/fig3_star_vs_anisotropy.png" width="100%"><br>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/5867874a2581dd015b34bccb715546c850227702/docs/figures/fig3_star_vs_anisotropy.png" width="100%"><br>
 <em>Phase field φ (top) and composition c (bottom) at the same mean radius.</em></p>
 
 | c∞ = 45 %, same mean radius (142 cells) | A = 4 | A = 3 | A = 2 | A = 1 |
@@ -68,7 +68,7 @@ diagonals to the radius along x and y (arm/face): 1 for a circle, √2 for a squ
   star arms. This is the square grid, amplified by fast growth; it is far weaker than the
   star and points the other way.
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/4becddcad58b1b65b9a0a9dc4526897e0e2e7326/docs/figures/fig4_star_vs_supersaturation.png" width="100%"><br>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/5867874a2581dd015b34bccb715546c850227702/docs/figures/fig4_star_vs_supersaturation.png" width="100%"><br>
 <em>Phase field φ (top) and composition c (bottom) at the same mean radius.</em></p>
 
 | A = 4, same mean radius (112 cells) | c∞ = 45 % | c∞ = 35 % | c∞ = 25 % |
