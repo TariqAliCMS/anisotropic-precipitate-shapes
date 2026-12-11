@@ -11,8 +11,9 @@ the **Kim–Kim–Suzuki (KKS)** phase-field model with **misfit elasticity** in
 cubic elastic anisotropy, all solved with FFTs on the GPU.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/0dc9e78898c43430c7ec826a37e4aef874d71e5f/docs/figures/precipitate_growth.gif" width="100%"><br>
-  <em>Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c (blue: solute-depleted matrix, red: precipitate).
+  <img src="https://raw.githubusercontent.com/TariqAliCMS/anisotropic-precipitate-shapes/a7fa3d0f335ac3c7b5fce3f857cb9ddb810d15a8/docs/figures/precipitate_growth.gif" width="100%"><br>
+  <em>Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c, coloured relative to each run's initial matrix composition c∞
+  (pale: c∞, blue: solute-depleted matrix, red: precipitate).
   Precipitates with 1 % misfit, each grown from a small round seed.
   From left: cubic anisotropy A = 3.3 gives a square; A = 0.3 the same square rotated by 45°;
   no elasticity a circle; at high supersaturation (c∞ = 45 %) A = 4 grows a four-armed star,
