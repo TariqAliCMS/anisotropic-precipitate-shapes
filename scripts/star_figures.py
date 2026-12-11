@@ -10,7 +10,8 @@ from shape import read_conf, shape
 
 plt.rcParams.update({"font.size": 22, "axes.titlesize": 24, "axes.linewidth": 1.5,
                      "lines.linewidth": 3.5, "legend.fontsize": 19})
-CMAP = LinearSegmentedColormap.from_list("wr", [(0, "#ffffff"), (0.5, "#ffffff"), (1, "#b2001e")])
+CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
+CMAP_C = "RdYlBu_r"
 
 
 def params(run):
@@ -47,15 +48,23 @@ def closest(snaps, R0):
 
 
 def panel_figure(runs, data, labels, R_target, half, name, out):
-    fig, ax = plt.subplots(1, len(runs), figsize=(5.2 * len(runs), 5.9))
-    for a, r, lab in zip(np.atleast_1d(ax), runs, labels):
+    n = len(runs)
+    fig, ax = plt.subplots(2, n, figsize=(5.2 * n + 1.6, 11.0), squeeze=False)
+    for k, (r, lab) in enumerate(zip(runs, labels)):
         s = closest(data[r], R_target)
-        a.imshow(crop(s["c"], half), origin="lower", cmap=CMAP, vmin=0, vmax=1)
-        a.set_title(lab, fontsize=27, fontweight="bold")
-        a.text(0.5, -0.07, f"arm/face = {s['arm']:.2f}", transform=a.transAxes,
-               ha="center", va="top", fontsize=23)
-        a.set_xticks([]); a.set_yticks([])
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.88, bottom=0.11, wspace=0.06)
+        ax[0, k].imshow(crop(s["phi"], half), origin="lower", cmap=CMAP, vmin=0, vmax=1)
+        im = ax[1, k].imshow(crop(s["c"], half), origin="lower", cmap=CMAP_C, vmin=0, vmax=1)
+        ax[0, k].set_title(lab, fontsize=27, fontweight="bold")
+        ax[1, k].text(0.5, -0.07, f"arm/face = {s['arm']:.2f}", transform=ax[1, k].transAxes,
+                      ha="center", va="top", fontsize=23)
+        for a in ax[:, k]:
+            a.set_xticks([]); a.set_yticks([])
+    ax[0, 0].set_ylabel("phase field φ", fontsize=24)
+    ax[1, 0].set_ylabel("composition c", fontsize=24)
+    fig.subplots_adjust(left=0.05, right=0.9, top=0.93, bottom=0.07, wspace=0.06, hspace=0.06)
+    cax = fig.add_axes([0.915, 0.09, 0.018, 0.38])
+    cb = fig.colorbar(im, cax=cax)
+    cb.set_label("c", fontsize=22)
     fig.savefig(os.path.join(out, name), dpi=150)
     plt.close(fig)
 

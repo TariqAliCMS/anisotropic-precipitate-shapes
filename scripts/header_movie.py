@@ -1,14 +1,15 @@
-import glob, os, sys
+import glob, os, shutil, subprocess, sys, tempfile
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
-from PIL import Image
+from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
 from shape import read_conf
 
-CMAP = LinearSegmentedColormap.from_list("wr", [(0, "#ffffff"), (0.5, "#ffffff"), (1, "#b2001e")])
+CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
+CMAP_C = plt.get_cmap("RdYlBu_r")
 
 
 def frames(run):
@@ -16,37 +17,59 @@ def frames(run):
 
 
 def tile(path, n, half, size):
-    c, _ = read_conf(path, n)
+    c, phi = read_conf(path, n)
     m = n // 2
-    c = c[m - half:m + half, m - half:m + half].T[::-1]
-    rgb = (CMAP(np.clip(c, 0, 1))[..., :3] * 255).astype(np.uint8)
-    return Image.fromarray(rgb).resize((size, size), Image.LANCZOS)
+    out = []
+    for f, cmap in ((phi, CMAP), (c, CMAP_C)):
+        f = f[m - half:m + half, m - half:m + half].T[::-1]
+        rgb = (cmap(np.clip(f, 0, 1))[..., :3] * 255).astype(np.uint8)
+        out.append(Image.fromarray(rgb).resize((size, size), Image.LANCZOS))
+    return out
 
 
-def main(spec, out, nframes=30, size=260, gap=10, band=58):
+def main(spec, out, nframes=30, size=260, gap=10, band=58, left=46):
     files = [frames(s[0]) for s in spec]
-    width = len(spec) * size + (len(spec) - 1) * gap
+    width = left + len(spec) * size + (len(spec) - 1) * gap
+    height = band + 2 * size + gap
     imgs = []
     for k in range(nframes):
         f = k / (nframes - 1)
-        canvas = Image.new("RGB", (width, size + band), "white")
+        canvas = Image.new("RGB", (width, height), "white")
         for i, ((run, n, half, label), fl) in enumerate(zip(spec, files)):
-            canvas.paste(tile(fl[round(f * (len(fl) - 1))], n, half, size), (i * (size + gap), band))
+            top, bot = tile(fl[round(f * (len(fl) - 1))], n, half, size)
+            x = left + i * (size + gap)
+            canvas.paste(top, (x, band))
+            ImageDraw.Draw(canvas).rectangle([x, band, x + size - 1, band + size - 1], outline=(170, 170, 170))
+            canvas.paste(bot, (x, band + size + gap))
         imgs.append(canvas)
-    fig = plt.figure(figsize=(width / 100, band / 100), dpi=100)
+    fig = plt.figure(figsize=(width / 100, height / 100), dpi=100)
     for i, s in enumerate(spec):
-        fig.text((i * (size + gap) + size / 2) / width, 0.45, s[3], ha="center", va="center",
-                 fontsize=19, fontweight="bold")
+        fig.text((left + i * (size + gap) + size / 2) / width, 1 - 0.45 * band / height, s[3],
+                 ha="center", va="center", fontsize=19, fontweight="bold")
+    fig.text(0.5 * left / width, 1 - (band + size / 2) / height, "phase field φ", rotation=90,
+             ha="center", va="center", fontsize=17, fontweight="bold")
+    fig.text(0.5 * left / width, 1 - (band + 1.5 * size + gap) / height, "composition c", rotation=90,
+             ha="center", va="center", fontsize=17, fontweight="bold")
     fig.canvas.draw()
-    head = Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy())
+    lay = np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy()
     plt.close(fig)
+    head = Image.fromarray(lay[:band])
+    side = Image.fromarray(lay[:, :left])
     for im in imgs:
         im.paste(head, (0, 0))
-    pal = imgs[-1].quantize(colors=255, method=Image.Quantize.MEDIANCUT)
-    q = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in imgs]
-    q[0].save(out, save_all=True, append_images=q[1:],
-              duration=[180] * (len(q) - 1) + [1800], loop=0)
-
+        im.paste(side, (0, 0))
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, im in enumerate(imgs):
+            im.save(os.path.join(tmp, f"f{k:03d}.png"))
+        hold = os.path.join(tmp, f"f{len(imgs) - 1:03d}.png")
+        for k in range(len(imgs), len(imgs) + 9):
+            shutil.copy(hold, os.path.join(tmp, f"f{k:03d}.png"))
+        src = os.path.join(tmp, "f%03d.png")
+        pal = os.path.join(tmp, "pal.png")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "5.5", "-i", src,
+                        "-vf", "palettegen=stats_mode=full", pal], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "5.5", "-i", src, "-i", pal,
+                        "-lavfi", "paletteuse=dither=sierra2_4a", "-loop", "0", out], check=True)
 
 if __name__ == "__main__":
     a = sys.argv[1:]
