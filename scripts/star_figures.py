@@ -11,7 +11,7 @@ from shape import read_conf, shape
 plt.rcParams.update({"font.size": 22, "axes.titlesize": 24, "axes.linewidth": 1.5,
                      "lines.linewidth": 3.5, "legend.fontsize": 19})
 CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
-CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff3b0"), (0.75, "#f4a259"), (1, "#a50026")])
+CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#2166ac"), (1, "#a50026")])
 
 
 def params(run):
