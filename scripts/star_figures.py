@@ -11,15 +11,15 @@ from shape import read_conf, shape
 plt.rcParams.update({"font.size": 22, "axes.titlesize": 24, "axes.linewidth": 1.5,
                      "lines.linewidth": 3.5, "legend.fontsize": 19})
 CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
-CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#f6b26b"), (1, "#a50026")])
+CMAP_C = LinearSegmentedColormap.from_list("c", [(0, "#08306b"), (0.22, "#4a90c8"), (0.5, "#fffbe0"), (0.75, "#f6b26b"), (1, "#a50026")])
 
 
-BLUE = np.array([0.13, 0.40, 0.67])
+EDGE = np.array([0.0, 0.0, 0.0])
 
 
 def with_interface(rgb, phi):
     w = np.clip(4 * phi * (1 - phi), 0, 1) ** 0.5
-    return rgb * (1 - w[..., None]) + BLUE * w[..., None]
+    return rgb * (1 - w[..., None]) + EDGE * w[..., None]
 
 
 def params(run):
@@ -55,14 +55,20 @@ def closest(snaps, R0):
     return min(snaps, key=lambda s: abs(s["R0"] - R0))
 
 
-def panel_figure(runs, data, labels, R_target, half, name, out):
+def centred(c, c0):
+    c = np.clip(c, 0, 1)
+    return np.where(c < c0, 0.5 * c / c0, 0.5 + 0.5 * (c - c0) / (1 - c0))
+
+
+def panel_figure(runs, data, labels, R_target, half, name, out, root):
     n = len(runs)
+    c_inf = [params(os.path.join(root, r))["c0"] for r in runs]
     fig, ax = plt.subplots(2, n, figsize=(5.2 * n + 1.6, 11.0), squeeze=False)
     for k, (r, lab) in enumerate(zip(runs, labels)):
         s = closest(data[r], R_target)
-        ax[0, k].imshow(crop(s["phi"], half), origin="lower", cmap=CMAP, vmin=0, vmax=1)
         p = np.clip(crop(s["phi"], half), 0, 1)
-        ax[1, k].imshow(with_interface(CMAP_C(np.clip(crop(s["c"], half), 0, 1))[..., :3], p), origin="lower")
+        ax[0, k].imshow(with_interface(CMAP(p)[..., :3], p), origin="lower")
+        ax[1, k].imshow(CMAP_C(centred(crop(s["c"], half), c_inf[k]))[..., :3], origin="lower")
         ax[0, k].set_title(lab, fontsize=27, fontweight="bold")
         ax[1, k].text(0.5, -0.07, f"arm/face = {s['arm']:.2f}", transform=ax[1, k].transAxes,
                       ha="center", va="top", fontsize=23)
@@ -73,10 +79,9 @@ def panel_figure(runs, data, labels, R_target, half, name, out):
     fig.subplots_adjust(left=0.05, right=0.9, top=0.93, bottom=0.07, wspace=0.06, hspace=0.06)
     cax = fig.add_axes([0.915, 0.09, 0.018, 0.38])
     cb = fig.colorbar(plt.cm.ScalarMappable(cmap=CMAP_C, norm=plt.Normalize(0, 1)), cax=cax)
+    cb.set_ticks([0, 0.5, 1])
+    cb.set_ticklabels(["0", "c∞", "1"])
     cb.set_label("c", fontsize=22)
-    fig.patches.append(plt.Rectangle((0.915, 0.5), 0.018, 0.035, transform=fig.transFigure,
-                                     facecolor=BLUE, edgecolor="k", lw=0.8))
-    fig.text(0.915, 0.545, "interface", fontsize=18, ha="left", va="bottom")
     fig.savefig(os.path.join(out, name), dpi=150)
     plt.close(fig)
 
@@ -124,7 +129,7 @@ if __name__ == "__main__":
     R_a = min(data[r][-1]["R0"] for r in aniso)
     R_s = min(data[r][-1]["R0"] for r in sat)
     half = 260
-    panel_figure(aniso, data, [lab_a[r] for r in aniso], R_a, half, "fig3_star_vs_anisotropy.png", fig_out)
-    panel_figure(sat, data, [lab_s[r] for r in sat], R_s, half, "fig4_star_vs_supersaturation.png", fig_out)
+    panel_figure(aniso, data, [lab_a[r] for r in aniso], R_a, half, "fig3_star_vs_anisotropy.png", fig_out, root)
+    panel_figure(sat, data, [lab_s[r] for r in sat], R_s, half, "fig4_star_vs_supersaturation.png", fig_out, root)
     cols = ["#b2182b", "#ef8a62", "#67a9cf", "#2166ac"]
     growth_figure(aniso, data, [lab_a[r] for r in aniso], cols, "fig5_star_growth.png", fig_out)
