@@ -1,0 +1,8 @@
+bin/
+*.out
+conf.*
+prof_gp.*
+1Dprof.*
+output_params.txt
+examples/*/log.txt
+__pycache__/
